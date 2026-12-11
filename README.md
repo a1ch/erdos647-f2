@@ -23,7 +23,7 @@ Then n + t² + t = t(t+1)q with deg q = D − 2 ≥ 3 has the 8 distinct monic d
 
 ## Lean 4 formalization
 
-`F2Barrier.lean` proves the D ≥ 5 case against Mathlib (`Polynomial (ZMod 2)`), with τ defined as
+`F2Barrier.lean` proves the full theorem (every degree ≥ 4) against Mathlib (`Polynomial (ZMod 2)`), with τ defined as
 `Set.encard {g | g.Monic ∧ g ∣ f}`:
 
 ```lean
@@ -46,4 +46,5 @@ The author is not a professional mathematician. This was worked out in a session
 proposed the F_q[t] formulation, found the proof, wrote the search code and the Lean file. The theorem is
 machine-checked, so it does not rely on trusting the author or the AI. Novelty was checked only by a brief
 literature search; references to prior appearances are welcome.
+
 
