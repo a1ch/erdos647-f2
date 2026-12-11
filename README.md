@@ -69,8 +69,8 @@ For every m and every n with deg n > m there is h with **deg h = m exactly** and
 Since ω_max(m) = m / log₂ m + (2 + o(1)) m / (log₂ m)² (Gauss's count of irreducibles), every large n has shifts with
 ω(n + h) ≥ deg h / log₂ deg h + c · deg h / (log₂ deg h)², so the + O(1) form fails over F₂ too.
 
-**Proof.** Take M of degree ≤ m with ω(M) = ω_max(m); pad to degree exactly m is not needed: set
-h = (n mod M) + M. Then deg h = deg M, and in characteristic 2, n + h = M·(n div M) + 2·(n mod M) + M = M·(n div M + 1),
+**Proof.** Take M with ω(M) = ω_max(m), padded with extra factors of t so that deg M = m exactly
+(this does not change ω). Set h = (n mod M) + M. Then deg h = deg M, and in characteristic 2, n + h = M·(n div M) + 2·(n mod M) + M = M·(n div M + 1),
 so M ∣ n + h and ω(n + h) ≥ ω(M). (Over F₂ a "short interval" n + {h : deg h < m} is a complete residue system
 mod any M of degree m, which is what makes this a three-line argument; over ℤ it took real work.) ∎
 
