@@ -16,11 +16,10 @@ where τ counts monic divisors.
 No polynomial over F₂ of degree ≥ 4 is safe. The safe ones of degree ≤ 3 are
 t, t+1; t², t²+1, t²+t; t³+t, t³+t².
 
-**Proof (D ≥ 5).** h = 1 gives τ(n+1) ≤ 3. If L ∈ {t, t+1} divided n+1, then 1, L, (n+1)/L, n+1
+**Proof.** h = 1 gives τ(n+1) ≤ 3. If L ∈ {t, t+1} divided n+1, then 1, L, (n+1)/L, n+1
 would be 4 distinct monic divisors; so neither does, hence n(0) = n(1) = 0 and t(t+1) | n.
 Then n + t² + t = t(t+1)q with deg q = D − 2 ≥ 3 has the 8 distinct monic divisors
-1, t, t+1, t(t+1), q, tq, (t+1)q, t(t+1)q, but the allowance at h = t² + t is 6. ∎
-Degree 4 is checked by exhaustive search.
+1, t, t+1, t(t+1), q, tq, (t+1)q, t(t+1)q (when q = t(t+1), use 1, t, t+1, t², t(t+1), t²(t+1), t²(t+1)² instead), but the allowance at h = t² + t is 6. ∎
 
 ## Lean 4 formalization
 
@@ -28,7 +27,7 @@ Degree 4 is checked by exhaustive search.
 `Set.encard {g | g.Monic ∧ g ∣ f}`:
 
 ```lean
-theorem not_safe (n : P) (hn : 5 ≤ n.natDegree) : ¬ Safe n
+theorem not_safe (n : P) (hn : 4 ≤ n.natDegree) : ¬ Safe n
 ```
 
 `#print axioms F2Barrier.not_safe` → `[propext, Classical.choice, Quot.sound]` (no `sorry`, no native computation).
@@ -47,3 +46,4 @@ The author is not a professional mathematician. This was worked out in a session
 proposed the F_q[t] formulation, found the proof, wrote the search code and the Lean file. The theorem is
 machine-checked, so it does not rely on trusting the author or the AI. Novelty was checked only by a brief
 literature search; references to prior appearances are welcome.
+

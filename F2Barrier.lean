@@ -6,7 +6,7 @@ import Mathlib
 For n ∈ F₂[t] call n *safe* if every nonzero h with deg h < deg n has
 τ(n + h) ≤ 2^(deg h) + 2, where τ counts monic divisors.
 
-**Theorem.** No n of degree ≥ 5 is safe.  (Degree 4 is checked by computer.)
+**Theorem.** No n of degree ≥ 4 is safe.
 
 Proof: h = 1 forces τ(n+1) ≤ 3, which rules out t ∣ n+1 and (t+1) ∣ n+1, so t(t+1) ∣ n.
 Then n + t² + t = t(t+1)q has the 8 distinct monic divisors
@@ -88,7 +88,7 @@ lemma not_dvd_of_tau_le_three {f L : P} (hL : L.natDegree = 1) (hf : 3 ≤ f.nat
   simp only [List.length_cons, List.length_nil] at this
   norm_cast at this
 
-theorem not_safe (n : P) (hn : 5 ≤ n.natDegree) : ¬ Safe n := by
+theorem not_safe (n : P) (hn : 4 ≤ n.natDegree) : ¬ Safe n := by
   intro hs
   set D := n.natDegree with hD
   have h1ne : (1 : P) ≠ 0 := one_ne_zero
@@ -138,9 +138,51 @@ theorem not_safe (n : P) (hn : 5 ≤ n.natDegree) : ¬ Safe n := by
   have hd1 : (1 : P).natDegree = 0 := natDegree_one
   have hdX : (X : P).natDegree = 1 := natDegree_X
   have hdX1 := natDegree_X_add_one
-  -- Step C: 8 distinct monic divisors of m
+  have hB := hs (X * (X + 1)) hXX10 (by rw [hdXX1]; omega)
+  rw [hdXX1] at hB
+  by_cases hqX : q = X * (X + 1)
+  · -- degree 4 special case: m = X²(X+1)², use 7 distinct divisors
+    have hX2 : (X ^ 2 : P).natDegree = 2 := natDegree_X_pow 2
+    have hX20 : (X ^ 2 : P) ≠ 0 := pow_ne_zero 2 X_ne_zero
+    have hX2X1 : (X ^ 2 * (X + 1) : P).natDegree = 3 := by
+      rw [natDegree_mul hX20 X_add_one_ne_zero, hX2, natDegree_X_add_one]
+    have hdm4 : D = 4 := by rw [hqX, hdXX1] at hdq; omega
+    have hne : (X ^ 2 : P) ≠ X * (X + 1) := by
+      intro h
+      have h1 := congrArg (eval (1 : ZMod 2)) h
+      simp only [eval_pow, eval_X, eval_mul, eval_add, eval_one] at h1
+      revert h1; decide
+    have hnd : [1, X, X + 1, X ^ 2, X * (X + 1), X ^ 2 * (X + 1), m].Nodup := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
+        List.nodup_nil, or_false, not_or, not_false_eq_true, and_true]
+      refine ⟨⟨ne_of_nd hd1 hdX (by omega), ne_of_nd hd1 hdX1 (by omega),
+          ne_of_nd hd1 hX2 (by omega), ne_of_nd hd1 hdXX1 (by omega),
+          ne_of_nd hd1 hX2X1 (by omega), ne_of_nd hd1 hdm (by omega)⟩,
+        ⟨X_ne_X_add_one, ne_of_nd hdX hX2 (by omega), ne_of_nd hdX hdXX1 (by omega),
+          ne_of_nd hdX hX2X1 (by omega), ne_of_nd hdX hdm (by omega)⟩,
+        ⟨ne_of_nd hdX1 hX2 (by omega), ne_of_nd hdX1 hdXX1 (by omega),
+          ne_of_nd hdX1 hX2X1 (by omega), ne_of_nd hdX1 hdm (by omega)⟩,
+        ⟨hne, ne_of_nd hX2 hX2X1 (by omega), ne_of_nd hX2 hdm (by omega)⟩,
+        ⟨ne_of_nd hdXX1 hX2X1 (by omega), ne_of_nd hdXX1 hdm (by omega)⟩,
+        ne_of_nd hX2X1 hdm (by omega)⟩
+    have hdiv : ∀ g ∈ [1, X, X + 1, X ^ 2, X * (X + 1), X ^ 2 * (X + 1), m],
+        g ≠ 0 ∧ g ∣ m := by
+      intro g hg
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
+      rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨one_ne_zero, one_dvd _⟩
+      · exact ⟨X_ne_zero, ⟨(X + 1) * q, by rw [hq]; ring⟩⟩
+      · exact ⟨X_add_one_ne_zero, ⟨X * q, by rw [hq]; ring⟩⟩
+      · exact ⟨hX20, ⟨(X + 1) ^ 2, by rw [hq, hqX]; ring⟩⟩
+      · exact ⟨hXX10, ⟨q, hq⟩⟩
+      · exact ⟨mul_ne_zero hX20 X_add_one_ne_zero, ⟨X + 1, by rw [hq, hqX]; ring⟩⟩
+      · exact ⟨hm0, dvd_refl _⟩
+    have := le_trans (tau_ge_of_list _ hnd hdiv) hB
+    simp only [List.length_cons, List.length_nil] at this
+    norm_cast at this
+  -- general case: 8 distinct monic divisors of m
   have hnd : [1, X, X + 1, X * (X + 1), q, X * q, (X + 1) * q, m].Nodup := by
-    simp only [List.nodup_cons, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
       List.nodup_nil, or_false, not_or, not_false_eq_true, and_true]
     refine ⟨⟨ne_of_nd hd1 hdX (by omega), ne_of_nd hd1 hdX1 (by omega),
         ne_of_nd hd1 hdXX1 (by omega), ne_of_nd hd1 hdq (by omega), ne_of_nd hd1 hdXq (by omega),
@@ -149,7 +191,7 @@ theorem not_safe (n : P) (hn : 5 ≤ n.natDegree) : ¬ Safe n := by
         ne_of_nd hdX hdXq (by omega), ne_of_nd hdX hdX1q (by omega), ne_of_nd hdX hdm (by omega)⟩,
       ⟨ne_of_nd hdX1 hdXX1 (by omega), ne_of_nd hdX1 hdq (by omega), ne_of_nd hdX1 hdXq (by omega),
         ne_of_nd hdX1 hdX1q (by omega), ne_of_nd hdX1 hdm (by omega)⟩,
-      ⟨ne_of_nd hdXX1 hdq (by omega), ne_of_nd hdXX1 hdXq (by omega),
+      ⟨fun h => hqX h.symm, ne_of_nd hdXX1 hdXq (by omega),
         ne_of_nd hdXX1 hdX1q (by omega), ne_of_nd hdXX1 hdm (by omega)⟩,
       ⟨ne_of_nd hdq hdXq (by omega), ne_of_nd hdq hdX1q (by omega), ne_of_nd hdq hdm (by omega)⟩,
       ⟨hXqne, ne_of_nd hdXq hdm (by omega)⟩,
@@ -157,7 +199,7 @@ theorem not_safe (n : P) (hn : 5 ≤ n.natDegree) : ¬ Safe n := by
   have hdiv : ∀ g ∈ [1, X, X + 1, X * (X + 1), q, X * q, (X + 1) * q, m],
       g ≠ 0 ∧ g ∣ m := by
     intro g hg
-    simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hg
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact ⟨one_ne_zero, one_dvd _⟩
     · exact ⟨X_ne_zero, ⟨(X + 1) * q, by rw [hq]; ring⟩⟩
@@ -167,14 +209,11 @@ theorem not_safe (n : P) (hn : 5 ≤ n.natDegree) : ¬ Safe n := by
     · exact ⟨mul_ne_zero X_ne_zero hq0, ⟨X + 1, by rw [hq]; ring⟩⟩
     · exact ⟨mul_ne_zero X_add_one_ne_zero hq0, ⟨X, by rw [hq]; ring⟩⟩
     · exact ⟨hm0, dvd_refl _⟩
-  have h8 := tau_ge_of_list _ hnd hdiv
-  have hB := hs (X * (X + 1)) hXX10 (by rw [hdXX1]; omega)
-  rw [hdXX1] at hB
-  have := le_trans h8 hB
+  have := le_trans (tau_ge_of_list _ hnd hdiv) hB
   simp only [List.length_cons, List.length_nil] at this
   norm_cast at this
-
 end F2Barrier
 
 #print axioms F2Barrier.not_safe
+
 
